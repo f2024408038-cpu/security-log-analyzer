@@ -1,0 +1,2 @@
+alert_id,timestamp,rule_id,rule_name,severity,entity,reason
+96015e1f,2026-11-13 21:32:52,R1,Repeated failed logins,MEDIUM,alice@192.168.1.10,5 failed logins within 10 minutes (threshold 5)

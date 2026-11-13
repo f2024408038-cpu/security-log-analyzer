@@ -1,0 +1,7 @@
+timestamp,event_type,username,source_ip,message
+2024-01-15 10:23:45,LOGIN_FAIL,alice,192.168.1.10,bad password
+2024-01-15 10:24:10,LOGIN_FAIL,alice,192.168.1.10,bad password
+2024-01-15 10:24:55,LOGIN_FAIL,alice,192.168.1.10,bad password
+2024-01-15 10:25:01,LOGIN_FAIL,alice,192.168.1.10,bad password
+2024-01-15 10:25:30,LOGIN_FAIL,alice,192.168.1.10,bad password
+2024-01-15 10:26:00,LOGIN_SUCCESS,alice,192.168.1.10,ok
