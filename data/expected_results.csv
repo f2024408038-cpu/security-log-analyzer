@@ -1,0 +1,7 @@
+test_case,expected_alert,expected_rule,expected_severity
+Normal_Login,NO,NONE,NONE
+Repeated_Failed_Logins,YES,R1,MEDIUM
+Success_After_Failures,YES,R2,HIGH
+Privilege_Change,YES,R3,HIGH
+High_Event_Volume,YES,R4,MEDIUM
+Below_Threshold_Failures,NO,NONE,NONE
