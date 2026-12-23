@@ -1,7 +1,30 @@
+
 timestamp,event_type,username,source_ip,message
-2024-01-15 10:23:45,LOGIN_FAIL,alice,192.168.1.10,bad password
-2024-01-15 10:24:10,LOGIN_FAIL,alice,192.168.1.10,bad password
-2024-01-15 10:24:55,LOGIN_FAIL,alice,192.168.1.10,bad password
-2024-01-15 10:25:01,LOGIN_FAIL,alice,192.168.1.10,bad password
-2024-01-15 10:25:30,LOGIN_FAIL,alice,192.168.1.10,bad password
-2024-01-15 10:26:00,LOGIN_SUCCESS,alice,192.168.1.10,ok
+2024-01-15 10:23:45,LOGIN_FAIL,syedanoor,192.168.1.10,bad password
+2024-01-15 10:24:10,LOGIN_FAIL,syedanoor,192.168.1.10,bad password
+2024-01-15 10:24:55,LOGIN_FAIL,syedanoor,192.168.1.10,bad password
+2024-01-15 10:25:01,LOGIN_FAIL,syedanoor,192.168.1.10,bad password
+2024-01-15 10:25:30,LOGIN_FAIL,syedanoor,192.168.1.10,bad password
+2024-01-15 10:26:00,LOGIN_SUCCESS,syedanoor,192.168.1.10,successful login
+2024-01-15 10:27:00,ACCOUNT_CREATED,syedamursaleen,192.168.1.20,new account created
+2024-01-15 10:27:30,PRIVILEGE_CHANGE,syedanoor,192.168.1.10,privilege level changed
+2024-01-15 10:28:00,LOGIN_FAIL,syedamursaleen,192.168.1.20,bad password
+2024-01-15 10:28:10,LOGIN_FAIL,syedamursaleen,192.168.1.20,bad password
+2024-01-15 10:28:20,LOGIN_FAIL,syedamursaleen,192.168.1.20,bad password
+2024-01-15 10:28:30,LOGIN_FAIL,syedamursaleen,192.168.1.20,bad password
+2024-01-15 10:28:40,LOGIN_FAIL,syedamursaleen,192.168.1.20,bad password
+2024-01-15 10:28:50,LOGIN_FAIL,syedamursaleen,192.168.1.20,bad password
+2024-01-15 10:29:00,LOGIN_FAIL,syedamursaleen,192.168.1.20,bad password
+2024-01-15 10:29:10,LOGIN_FAIL,syedamursaleen,192.168.1.20,bad password
+2024-01-15 10:29:20,LOGIN_FAIL,syedamursaleen,192.168.1.20,bad password
+2024-01-15 10:29:30,LOGIN_FAIL,syedamursaleen,192.168.1.20,bad password
+2024-01-15 10:29:40,LOGIN_FAIL,syedamursaleen,192.168.1.20,bad password
+2024-01-15 10:29:50,LOGIN_FAIL,syedamursaleen,192.168.1.20,bad password
+2024-01-15 10:30:00,LOGIN_FAIL,syedamursaleen,192.168.1.20,bad password
+2024-01-15 10:30:10,LOGIN_FAIL,syedamursaleen,192.168.1.20,bad password
+2024-01-15 10:30:20,LOGIN_FAIL,syedamursaleen,192.168.1.20,bad password
+2024-01-15 10:30:30,LOGIN_FAIL,syedamursaleen,192.168.1.20,bad password
+2024-01-15 10:30:40,LOGIN_FAIL,syedamursaleen,192.168.1.20,bad password
+2024-01-15 10:30:50,LOGIN_FAIL,syedamursaleen,192.168.1.20,bad password
+2024-01-15 10:31:00,LOGIN_FAIL,syedamursaleen,192.168.1.20,bad password
+2024-01-15 10:31:10,LOGIN_FAIL,syedamursaleen,192.168.1.20,bad password

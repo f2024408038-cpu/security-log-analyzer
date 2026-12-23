@@ -1,47 +1,176 @@
 from datetime import timedelta
 
+
+# R1: Repeated Failed Logins
 def rule_r1_repeated_failures(events, threshold=5, window_minutes=10):
-    """R1: Detects N or more failed logins by the same user/IP within a time window."""
     matches = []
-    # Dictionary to store failure timestamps per entity (username, source_ip)
     failures = {}
-    
+
     for event in events:
         if event["event_type"] == "LOGIN_FAIL":
             key = (event["username"], event["source_ip"])
+
             if key not in failures:
                 failures[key] = []
+
             failures[key].append(event["timestamp"])
-            
+
     for (username, source_ip), timestamps in failures.items():
         timestamps.sort()
-        # Slide a time window across timestamps
+
         for i in range(len(timestamps)):
             window_start = timestamps[i]
             window_end = window_start + timedelta(minutes=window_minutes)
-            
-            # Count how many failures fall within this window
-            window_timestamps = [t for t in timestamps if window_start <= t <= window_end]
-            
+
+            window_timestamps = [
+                t for t in timestamps
+                if window_start <= t <= window_end
+            ]
+
             if len(window_timestamps) >= threshold:
                 matches.append({
                     "rule_id": "R1",
                     "rule_name": "Repeated failed logins",
-                    "severity": "HIGH" if len(window_timestamps) >= threshold * 2 else "MEDIUM",
+                    "severity": (
+                        "HIGH"
+                        if len(window_timestamps) >= threshold * 2
+                        else "MEDIUM"
+                    ),
                     "entity": f"{username}@{source_ip}",
                     "evidence_timestamps": window_timestamps,
-                    "reason": f"{len(window_timestamps)} failed logins within {window_minutes} minutes (threshold {threshold})"
+                    "reason": (
+                        f"{len(window_timestamps)} failed logins "
+                        f"within {window_minutes} minutes"
+                    )
                 })
-                break  # Avoid duplicate alerts for the same burst
-                
+                break
+
     return matches
 
+
+# R2: Successful Login After Failed Attempts
+def rule_r2_success_after_failures(
+    events, threshold=5, window_minutes=10
+):
+    matches = []
+
+    for event in events:
+        if event["event_type"] == "LOGIN_SUCCESS":
+            username = event["username"]
+            source_ip = event["source_ip"]
+            success_time = event["timestamp"]
+
+            failures = [
+                e["timestamp"] for e in events
+                if e["event_type"] == "LOGIN_FAIL"
+                and e["username"] == username
+                and e["source_ip"] == source_ip
+                and success_time - timedelta(minutes=window_minutes)
+                <= e["timestamp"] < success_time
+            ]
+
+            if len(failures) >= threshold:
+                matches.append({
+                    "rule_id": "R2",
+                    "rule_name": "Successful login after failures",
+                    "severity": "HIGH",
+                    "entity": f"{username}@{source_ip}",
+                    "evidence_timestamps": failures + [success_time],
+                    "reason": (
+                        f"Successful login after {len(failures)} "
+                        "failed attempts"
+                    )
+                })
+
+    return matches
+
+
+# R3: Privileged Changes
+def rule_r3_privileged_changes(events):
+    matches = []
+
+    for event in events:
+        if event["event_type"] in (
+            "ACCOUNT_CREATED", "PRIVILEGE_CHANGE"
+        ):
+            matches.append({
+                "rule_id": "R3",
+                "rule_name": "Privileged account changes",
+                "severity": "HIGH",
+                "entity": (
+                    f"{event['username']}@{event['source_ip']}"
+                ),
+                "evidence_timestamps": [event["timestamp"]],
+                "reason": (
+                    f"Sensitive event detected: {event['event_type']}"
+                )
+            })
+
+    return matches
+
+
+# R4: Unusual Event Volume
+def rule_r4_unusual_event_volume(
+    events, threshold=20, window_minutes=10
+):
+    matches = []
+    alerted_ips = set()
+
+    for event in events:
+        ip = event["source_ip"]
+
+        if ip in alerted_ips:
+            continue
+
+        current_time = event["timestamp"]
+
+        recent_events = [
+            e for e in events
+            if e["source_ip"] == ip
+            and current_time - timedelta(minutes=window_minutes)
+            <= e["timestamp"] <= current_time
+        ]
+
+        if len(recent_events) >= threshold:
+            matches.append({
+                "rule_id": "R4",
+                "rule_name": "Unusual event volume",
+                "severity": "MEDIUM",
+                "entity": ip,
+                "evidence_timestamps": [
+                    e["timestamp"] for e in recent_events
+                ],
+                "reason": (
+                    f"{len(recent_events)} events from one IP "
+                    f"within {window_minutes} minutes"
+                )
+            })
+
+            alerted_ips.add(ip)
+
+    return matches
+
+
+# Run All Four Detection Rules
 def run_all_rules(events):
-    """Runs all detection rules against the normalized events."""
     all_matches = []
-    
-    # Run Rule 1 (Repeated failed logins)
-    r1_matches = rule_r1_repeated_failures(events, threshold=5, window_minutes=10)
-    all_matches.extend(r1_matches)
-    
+
+    all_matches.extend(
+        rule_r1_repeated_failures(
+            events, threshold=5, window_minutes=10
+        )
+    )
+
+    all_matches.extend(
+        rule_r2_success_after_failures(events)
+    )
+
+    all_matches.extend(
+        rule_r3_privileged_changes(events)
+    )
+
+    all_matches.extend(
+        rule_r4_unusual_event_volume(events)
+    )
+
     return all_matches

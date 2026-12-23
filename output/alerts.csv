@@ -1,2 +1,7 @@
 alert_id,timestamp,rule_id,rule_name,severity,entity,reason
-96015e1f,2026-11-13 21:32:52,R1,Repeated failed logins,MEDIUM,alice@192.168.1.10,5 failed logins within 10 minutes (threshold 5)
+71af9a3c,2026-12-23 16:39:05,R1,Repeated failed logins,MEDIUM,syedanoor@192.168.1.10,5 failed logins within 10 minutes
+2e2ae10d,2026-12-23 16:39:05,R1,Repeated failed logins,HIGH,syedamursaleen@192.168.1.20,20 failed logins within 10 minutes
+116d0953,2026-12-23 16:39:05,R2,Successful login after failures,HIGH,syedanoor@192.168.1.10,Successful login after 5 failed attempts
+1ef8ae93,2026-12-23 16:39:05,R3,Privileged account changes,HIGH,syedamursaleen@192.168.1.20,Sensitive event detected: ACCOUNT_CREATED
+80912d1a,2026-12-23 16:39:05,R3,Privileged account changes,HIGH,syedanoor@192.168.1.10,Sensitive event detected: PRIVILEGE_CHANGE
+15f1af73,2026-12-23 16:39:05,R4,Unusual event volume,MEDIUM,192.168.1.20,20 events from one IP within 10 minutes
