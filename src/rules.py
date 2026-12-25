@@ -1,7 +1,9 @@
+
 from datetime import timedelta
+from src.config import RULE_CONFIG
 
 
-# R1: Repeated Failed Logins
+# R1: Repeated failed logins
 def rule_r1_repeated_failures(events, threshold=5, window_minutes=10):
     matches = []
     failures = {}
@@ -9,11 +11,7 @@ def rule_r1_repeated_failures(events, threshold=5, window_minutes=10):
     for event in events:
         if event["event_type"] == "LOGIN_FAIL":
             key = (event["username"], event["source_ip"])
-
-            if key not in failures:
-                failures[key] = []
-
-            failures[key].append(event["timestamp"])
+            failures.setdefault(key, []).append(event["timestamp"])
 
     for (username, source_ip), timestamps in failures.items():
         timestamps.sort()
@@ -48,10 +46,8 @@ def rule_r1_repeated_failures(events, threshold=5, window_minutes=10):
     return matches
 
 
-# R2: Successful Login After Failed Attempts
-def rule_r2_success_after_failures(
-    events, threshold=5, window_minutes=10
-):
+# R2: Successful login after repeated failures
+def rule_r2_success_after_failures(events, threshold=5, window_minutes=10):
     matches = []
 
     for event in events:
@@ -66,7 +62,7 @@ def rule_r2_success_after_failures(
                 and e["username"] == username
                 and e["source_ip"] == source_ip
                 and success_time - timedelta(minutes=window_minutes)
-                <= e["timestamp"] < success_time
+                    <= e["timestamp"] < success_time
             ]
 
             if len(failures) >= threshold:
@@ -85,21 +81,20 @@ def rule_r2_success_after_failures(
     return matches
 
 
-# R3: Privileged Changes
+# R3: Privileged account changes
 def rule_r3_privileged_changes(events):
     matches = []
 
     for event in events:
         if event["event_type"] in (
-            "ACCOUNT_CREATED", "PRIVILEGE_CHANGE"
+            "ACCOUNT_CREATED",
+            "PRIVILEGE_CHANGE"
         ):
             matches.append({
                 "rule_id": "R3",
                 "rule_name": "Privileged account changes",
                 "severity": "HIGH",
-                "entity": (
-                    f"{event['username']}@{event['source_ip']}"
-                ),
+                "entity": f"{event['username']}@{event['source_ip']}",
                 "evidence_timestamps": [event["timestamp"]],
                 "reason": (
                     f"Sensitive event detected: {event['event_type']}"
@@ -109,10 +104,8 @@ def rule_r3_privileged_changes(events):
     return matches
 
 
-# R4: Unusual Event Volume
-def rule_r4_unusual_event_volume(
-    events, threshold=20, window_minutes=10
-):
+# R4: Unusual event volume
+def rule_r4_unusual_event_volume(events, threshold=20, window_minutes=10):
     matches = []
     alerted_ips = set()
 
@@ -128,7 +121,7 @@ def rule_r4_unusual_event_volume(
             e for e in events
             if e["source_ip"] == ip
             and current_time - timedelta(minutes=window_minutes)
-            <= e["timestamp"] <= current_time
+                <= e["timestamp"] <= current_time
         ]
 
         if len(recent_events) >= threshold:
@@ -151,26 +144,41 @@ def rule_r4_unusual_event_volume(
     return matches
 
 
-# Run All Four Detection Rules
-def run_all_rules(events):
+# Run all rules using configurable thresholds
+def run_all_rules(events, config=None):
+    if config is None:
+        config = RULE_CONFIG
+
     all_matches = []
+
+    r1_config = config["R1"]
+    r2_config = config["R2"]
+    r4_config = config["R4"]
 
     all_matches.extend(
         rule_r1_repeated_failures(
-            events, threshold=5, window_minutes=10
+            events,
+            threshold=r1_config["threshold"],
+            window_minutes=r1_config["window_minutes"]
         )
     )
 
     all_matches.extend(
-        rule_r2_success_after_failures(events)
+        rule_r2_success_after_failures(
+            events,
+            threshold=r2_config["threshold"],
+            window_minutes=r2_config["window_minutes"]
+        )
     )
 
-    all_matches.extend(
-        rule_r3_privileged_changes(events)
-    )
+    all_matches.extend(rule_r3_privileged_changes(events))
 
     all_matches.extend(
-        rule_r4_unusual_event_volume(events)
+        rule_r4_unusual_event_volume(
+            events,
+            threshold=r4_config["threshold"],
+            window_minutes=r4_config["window_minutes"]
+        )
     )
 
     return all_matches

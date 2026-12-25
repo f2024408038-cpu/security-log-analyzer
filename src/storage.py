@@ -1,37 +1,78 @@
+
 import csv
 import os
 
+
 def save_alerts_to_csv(alerts, output_path="output/alerts.csv"):
-    """Saves the generated alerts to a CSV file."""
-    # Ensure output directory exists
-    os.makedirs(os.path.dirname(output_path), exist_ok=True)
-    
-    fieldnames = ["alert_id", "timestamp", "rule_id", "rule_name", "severity", "entity", "reason"]
-    
+    """Save structured security alerts to CSV."""
+
+    fieldnames = [
+        "alert_id",
+        "detected_at",
+        "rule_id",
+        "rule_name",
+        "severity",
+        "affected_entity",
+        "evidence_timestamps",
+        "reason",
+        "timestamp",
+        "entity"
+    ]
+
     try:
-        with open(output_path, mode='w', newline='', encoding='utf-8') as file:
-            writer = csv.DictWriter(file, fieldnames=fieldnames)
+        folder = os.path.dirname(output_path)
+        if folder:
+            os.makedirs(folder, exist_ok=True)
+
+        with open(
+            output_path,
+            mode="w",
+            newline="",
+            encoding="utf-8"
+        ) as file:
+            writer = csv.DictWriter(
+                file,
+                fieldnames=fieldnames,
+                extrasaction="ignore"
+            )
             writer.writeheader()
+
             for alert in alerts:
                 writer.writerow(alert)
-        print(f"[+] Successfully saved {len(alerts)} alerts to {output_path}")
+
+        print(
+            f"[+] Successfully saved {len(alerts)} "
+            f"alerts to {output_path}"
+        )
+
     except Exception as e:
         print(f"[-] Error saving alerts: {e}")
 
+
 def save_bad_records(bad_records, output_path="output/bad_records.csv"):
-    """Saves malformed or unparsed log rows to a CSV file."""
-    if not bad_records:
-        return
-        
-    os.makedirs(os.path.dirname(output_path), exist_ok=True)
+    """Save malformed or unparsed log records."""
+
     fieldnames = ["line", "raw", "reason"]
-    
+
     try:
-        with open(output_path, mode='w', newline='', encoding='utf-8') as file:
+        folder = os.path.dirname(output_path)
+        if folder:
+            os.makedirs(folder, exist_ok=True)
+
+        with open(
+            output_path,
+            mode="w",
+            newline="",
+            encoding="utf-8"
+        ) as file:
             writer = csv.DictWriter(file, fieldnames=fieldnames)
             writer.writeheader()
-            for record in bad_records:
-                writer.writerow(record)
-        print(f"[+] Saved {len(bad_records)} bad records to {output_path}")
+            writer.writerows(bad_records)
+
+        print(
+            f"[+] Saved {len(bad_records)} bad records "
+            f"to {output_path}"
+        )
+
     except Exception as e:
         print(f"[-] Error saving bad records: {e}")

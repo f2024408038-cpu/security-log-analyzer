@@ -150,7 +150,7 @@ HTML = """
 <body>
 
     <div class="welcome">
-        <h1>Welcome to Syeda's Security Log Analyzer</h1>
+        <h1>Security Log Analyzer</h1>
         <p>Intelligent Log Monitoring &amp; Threat Detection</p>
         <div class="welcome-label">
             SECURITY MONITORING DASHBOARD
