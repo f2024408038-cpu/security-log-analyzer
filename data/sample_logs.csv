@@ -28,3 +28,5 @@ timestamp,event_type,username,source_ip,message
 2024-01-15 10:30:50,LOGIN_FAIL,syedamursaleen,192.168.1.20,bad password
 2024-01-15 10:31:00,LOGIN_FAIL,syedamursaleen,192.168.1.20,bad password
 2024-01-15 10:31:10,LOGIN_FAIL,syedamursaleen,192.168.1.20,bad password
+2024-01-15 10:24:00,LOGIN_FAIL,syedanoor,192.168.1.10
+invalid-date,LOGIN_FAIL,syedanoor,192.168.1.10,bad timestamp

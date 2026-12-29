@@ -1,2 +1,3 @@
 line,raw,reason
-1,,Empty file or missing header
+31,"2024-01-15 10:24:00,LOGIN_FAIL,syedanoor,192.168.1.10","Expected 5 fields, got 4"
+32,"invalid-date,LOGIN_FAIL,syedanoor,192.168.1.10,bad timestamp",Invalid timestamp format: invalid-date

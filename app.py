@@ -31,7 +31,7 @@ HTML = """
 <!DOCTYPE html>
 <html>
 <head>
-    <title>Syeda's Security Log Analyzer</title>
+    <title>Security Log Analyzer</title>
 
     <style>
         body {
@@ -165,6 +165,12 @@ HTML = """
     </form>
 
     <div class="cards">
+
+        <div class="card">
+            <p>Total Records</p>
+            <div class="number">{{ total_records }}</div>
+        </div>
+
         <div class="card">
             <p>Valid Records</p>
             <div class="number">{{ valid }}</div>
@@ -184,6 +190,7 @@ HTML = """
             <p>Security Alerts</p>
             <div class="number">{{ total_alerts }}</div>
         </div>
+
     </div>
 
     <h2>Detection Rules Status</h2>
@@ -278,8 +285,11 @@ def dashboard():
         "R4": sum(1 for a in alerts if a["rule_id"] == "R4")
     }
 
+    total_records = len(valid_records) + len(bad_records)
+
     return render_template_string(
         HTML,
+        total_records=total_records,
         valid=len(valid_records),
         bad=len(bad_records),
         total_events=len(events),
